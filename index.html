@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athena Physio — Patient Consent Form</title>
+<style>
+  :root {
+    --crimson: #9B1C1C;
+    --charcoal: #1C1C1C;
+    --cream: #F2EDE4;
+    --amber: #B45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    padding: 0 0 60px 0;
+  }
+  header {
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 28px 20px 22px 20px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 4px 0;
+    font-size: 1.3rem;
+    letter-spacing: 0.5px;
+  }
+  header p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #cfc7b8;
+  }
+  form {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px 18px;
+  }
+  .section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .section h2 {
+    font-size: 1rem;
+    color: var(--crimson);
+    margin: 0 0 14px 0;
+    border-bottom: 2px solid var(--cream);
+    padding-bottom: 8px;
+  }
+  label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 14px 0 6px 0;
+  }
+  label.required::after {
+    content: " *";
+    color: var(--crimson);
+  }
+  input[type=text], input[type=email], input[type=tel], input[type=date], textarea, select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d7d0c2;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 14px 0;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .check-row input[type=checkbox] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--crimson);
+  }
+  .sig-pad-wrap {
+    border: 1px solid #d7d0c2;
+    border-radius: 6px;
+    background: #fff;
+    touch-action: none;
+  }
+  canvas { display: block; width: 100%; height: 160px; touch-action: none; }
+  .sig-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .sig-controls button {
+    background: none;
+    border: none;
+    color: var(--amber);
+    font-size: 0.85rem;
+    text-decoration: underline;
+  }
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--crimson);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    margin-top: 8px;
+  }
+  .submit-btn:disabled { opacity: 0.5; }
+  .small-print {
+    font-size: 0.78rem;
+    color: #6b6458;
+    line-height: 1.5;
+  }
+  #successMsg {
+    display: none;
+    max-width: 600px;
+    margin: 60px auto;
+    text-align: center;
+    padding: 0 20px;
+  }
+  #successMsg h2 { color: var(--crimson); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Athena Physio</h1>
+  <p>Patient Consent &amp; Registration Form</p>
+</header>
+
+<form id="consentForm">
+
+  <div class="section">
+    <h2>Who Is This Form For?</h2>
+    <label class="required">This form is being completed for:</label>
+    <select id="formFor" name="Form Completed For" required>
+      <option value="self">Myself (the patient is an adult, completing this form themselves)</option>
+      <option value="child">My child (I am a parent/guardian completing this on behalf of a child)</option>
+    </select>
+  </div>
+
+  <div class="section" id="childSection" style="display:none;">
+    <h2>Child's Details</h2>
+
+    <label class="required">Child's full name</label>
+    <input type="text" name="Child Full Name" id="childFullName">
+
+    <label class="required">Child's date of birth</label>
+    <input type="date" name="Child Date of Birth" id="childDob">
+
+    <label>Child's GP name and practice</label>
+    <input type="text" name="Child GP Name and Practice">
+  </div>
+
+  <div class="section">
+    <h2 id="detailsHeading">Your Details</h2>
+
+    <label class="required" id="nameLabel">Full name</label>
+    <input type="text" name="Full Name" id="fullName" required>
+
+    <label class="required" id="dobLabel">Date of birth</label>
+    <input type="date" name="Date of Birth" id="dob" required>
+
+    <label class="required">Mobile number</label>
+    <input type="tel" name="Mobile Number" required>
+
+    <label class="required">Email address</label>
+    <input type="email" name="Email Address" required>
+
+    <label>Home address</label>
+    <textarea name="Home Address"></textarea>
+
+    <label id="gpLabel">GP name and practice</label>
+    <input type="text" name="GP Name and Practice">
+
+    <label id="relationshipLabel" style="display:none;">Your relationship to the child</label>
+    <input type="text" name="Parent/Guardian Relationship to Child" id="relationshipField" style="display:none;" placeholder="e.g. Mother, Father, Legal Guardian">
+  </div>
+
+  <div class="section">
+    <h2>Emergency Contact</h2>
+
+    <label class="required">Emergency contact name</label>
+    <input type="text" name="Emergency Contact Name" required>
+
+    <label class="required">Emergency contact number</label>
+    <input type="tel" name="Emergency Contact Number" required>
+
+    <label>Relationship to patient</label>
+    <input type="text" name="Emergency Contact Relationship">
+  </div>
+
+  <div class="section">
+    <h2>Consent to Treatment</h2>
+    <p class="small-print" id="consentIntro">
+      Please read and tick each statement to confirm your agreement. This consent covers physiotherapy assessment and treatment provided by Dr David Silver PhD / Athena Physio.
+    </p>
+
+    <div class="check-row">
+      <input type="checkbox" name="Consent - Treatment" value="Agreed" required>
+      <span id="consentTreatmentText">I consent to physiotherapy assessment and treatment, including manual therapy, exercise prescription, and use of clinical equipment where appropriate. I understand the nature of treatment has been, or will be, explained to me.</span>
+    </div>
+
+    <div class="check-row">
+      <input type="checkbox" name="Consent - Risks" value="Agreed" required>
+      <span id="consentRisksText">I understand that, as with any physical treatment, there may be risks including temporary soreness, and that these will be discussed with me if relevant to my care.</span>
+    </div>
+
+    <div class="check-row">
+      <input type="checkbox" name="Consent - GP Contact" value="Agreed" required>
+      <span id="consentGPText">I consent to Athena Physio contacting my GP or other healthcare professionals involved in my care where clinically necessary.</span>
+    </div>
+
+    <div class="check-row">
+      <input type="checkbox" name="Consent - Withdrawal" value="Agreed" required>
+      <span id="consentWithdrawalText">I understand I may withdraw my consent to treatment at any time.</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Data Protection (UK GDPR)</h2>
+    <p class="small-print">
+      Athena Physio holds your data in accordance with the UK General Data Protection Regulation and the Data Protection Act 2018. Health data is special category data and is handled with the highest level of security. You have the right to access your records, request corrections, and withdraw consent at any time by contacting Athena Physio directly.
+    </p>
+
+    <div class="check-row">
+      <input type="checkbox" name="Consent - Data Protection" value="Agreed" required>
+      <span id="consentDataText">I consent to Athena Physio creating and securely holding clinical records relating to my assessment and treatment, in line with the terms above.</span>
+    </div>
+
+    <div class="check-row">
+      <input type="checkbox" name="Consent - Communication" value="Agreed">
+      <span>I consent to being contacted by email, SMS, or WhatsApp for appointment reminders and administrative purposes. (Optional)</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Declaration</h2>
+    <p class="small-print" id="declarationText">
+      I confirm that the information I have provided is accurate and complete to the best of my knowledge, and that I have read and understood this form.
+    </p>
+
+    <label class="required" id="signatureLabel">Type your full name to sign</label>
+    <input type="text" name="Signature (Typed Name)" required placeholder="This acts as your signature">
+
+    <label>Today's date</label>
+    <input type="date" name="Date Signed" id="dateSigned">
+  </div>
+
+  <button type="submit" class="submit-btn" id="submitBtn">Submit Form</button>
+  <p class="small-print" style="margin-top:14px; text-align:center;">
+    Your information is sent securely and only Athena Physio can view it.
+  </p>
+</form>
+
+<div id="successMsg">
+  <h2>Thank you</h2>
+  <p>Your form has been received. We look forward to seeing you for your appointment.</p>
+  <p class="small-print">If you have any questions in the meantime, please contact Athena Physio directly.</p>
+</div>
+
+<script>
+  // Auto-fill today's date
+  document.getElementById('dateSigned').value = new Date().toISOString().split('T')[0];
+
+  const formForSelect = document.getElementById('formFor');
+  const childSection = document.getElementById('childSection');
+  const childFullName = document.getElementById('childFullName');
+  const childDob = document.getElementById('childDob');
+
+  const detailsHeading = document.getElementById('detailsHeading');
+  const nameLabel = document.getElementById('nameLabel');
+  const dobLabel = document.getElementById('dobLabel');
+  const gpLabel = document.getElementById('gpLabel');
+  const relationshipLabel = document.getElementById('relationshipLabel');
+  const relationshipField = document.getElementById('relationshipField');
+  const consentIntro = document.getElementById('consentIntro');
+  const consentTreatmentText = document.getElementById('consentTreatmentText');
+  const consentRisksText = document.getElementById('consentRisksText');
+  const consentGPText = document.getElementById('consentGPText');
+  const consentWithdrawalText = document.getElementById('consentWithdrawalText');
+  const consentDataText = document.getElementById('consentDataText');
+  const declarationText = document.getElementById('declarationText');
+  const signatureLabel = document.getElementById('signatureLabel');
+
+  function applyMode(mode) {
+    if (mode === 'child') {
+      childSection.style.display = 'block';
+      childFullName.required = true;
+      childDob.required = true;
+
+      detailsHeading.textContent = "Parent / Guardian Details";
+      nameLabel.textContent = "Your full name (parent/guardian)";
+      dobLabel.textContent = "Your date of birth (parent/guardian)";
+      gpLabel.textContent = "Your GP name and practice (optional)";
+      relationshipLabel.style.display = 'block';
+      relationshipField.style.display = 'block';
+      relationshipField.required = true;
+
+      consentIntro.textContent = "Please read and tick each statement to confirm your agreement, on behalf of your child. This consent covers physiotherapy assessment and treatment provided by Dr David Silver PhD / Athena Physio.";
+      consentTreatmentText.textContent = "I consent, as parent/legal guardian, to my child receiving physiotherapy assessment and treatment, including manual therapy, exercise prescription, and use of clinical equipment where appropriate. I understand the nature of treatment has been, or will be, explained to me.";
+      consentRisksText.textContent = "I understand that, as with any physical treatment, there may be risks including temporary soreness, and that these will be discussed with me if relevant to my child's care.";
+      consentGPText.textContent = "I consent to Athena Physio contacting my child's GP or other healthcare professionals involved in their care where clinically necessary.";
+      consentWithdrawalText.textContent = "I understand I may withdraw this consent at any time.";
+      consentDataText.textContent = "I consent, as parent/legal guardian, to Athena Physio creating and securely holding clinical records relating to my child's assessment and treatment, in line with the terms above.";
+      declarationText.textContent = "I confirm that I am the parent or legal guardian of the child named above, that the information I have provided is accurate and complete to the best of my knowledge, and that I have read and understood this form.";
+      signatureLabel.textContent = "Type your full name to sign (parent/guardian)";
+    } else {
+      childSection.style.display = 'none';
+      childFullName.required = false;
+      childDob.required = false;
+
+      detailsHeading.textContent = "Your Details";
+      nameLabel.textContent = "Full name";
+      dobLabel.textContent = "Date of birth";
+      gpLabel.textContent = "GP name and practice";
+      relationshipLabel.style.display = 'none';
+      relationshipField.style.display = 'none';
+      relationshipField.required = false;
+
+      consentIntro.textContent = "Please read and tick each statement to confirm your agreement. This consent covers physiotherapy assessment and treatment provided by Dr David Silver PhD / Athena Physio.";
+      consentTreatmentText.textContent = "I consent to physiotherapy assessment and treatment, including manual therapy, exercise prescription, and use of clinical equipment where appropriate. I understand the nature of treatment has been, or will be, explained to me.";
+      consentRisksText.textContent = "I understand that, as with any physical treatment, there may be risks including temporary soreness, and that these will be discussed with me if relevant to my care.";
+      consentGPText.textContent = "I consent to Athena Physio contacting my GP or other healthcare professionals involved in my care where clinically necessary.";
+      consentWithdrawalText.textContent = "I understand I may withdraw my consent to treatment at any time.";
+      consentDataText.textContent = "I consent to Athena Physio creating and securely holding clinical records relating to my assessment and treatment, in line with the terms above.";
+      declarationText.textContent = "I confirm that the information I have provided is accurate and complete to the best of my knowledge, and that I have read and understood this form.";
+      signatureLabel.textContent = "Type your full name to sign";
+    }
+  }
+
+  formForSelect.addEventListener('change', function() {
+    applyMode(this.value);
+  });
+
+  const form = document.getElementById('consentForm');
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    const formData = new FormData(form);
+
+    try {
+      await fetch('https://script.google.com/macros/s/AKfycby_onScdNDK-0smhMPMzZ0RUZBQEKStayTctlNpFGP-VjBpkZFtoMy7enQucnHdLCzMQw/exec', {
+        method: 'POST',
+        mode: 'no-cors',
+        body: formData
+      });
+
+      // Google Apps Script web apps don't return a readable response for
+      // cross-origin requests, so we treat the request completing without
+      // a network error as success.
+      form.style.display = 'none';
+      document.querySelector('header').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    } catch (err) {
+      alert('There was a problem submitting the form. Please check your connection and try again, or contact the clinic directly.');
+      btn.disabled = false;
+      btn.textContent = 'Submit Form';
+    }
+  });
+</script>
+
+</body>
+</html>
